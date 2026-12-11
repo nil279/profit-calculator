@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#0f172a" id="theme-color-meta">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>MarginCalc — Net Profit & Retail Pricing Calculator</title>
+    <style>
+        /* ==========================================================================
+           CSS Variables & Theme Configuration (Zero External Dependencies)
+           ========================================================================== */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --bg-subtle: #e2e8f0;
+            --bg-pill: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --border-focus: #2563eb;
+            --accent-primary: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: #eff6ff;
+            --profit-pos: #059669;
+            --profit-pos-bg: #ecfdf5;
+            --profit-pos-border: #a7f3d0;
+            --profit-warn: #d97706;
+            --profit-warn-bg: #fffbeb;
+            --profit-neg: #dc2626;
+            --profit-neg-bg: #fef2f2;
+            --profit-neg-border: #fecaca;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #090d16;
+            --bg-card: #111827;
+            --bg-input: #1e293b;
+            --bg-subtle: #334155;
+            --bg-pill: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --border-focus: #3b82f6;
+            --accent-primary: #3b82f6;
+            --accent-hover: #60a5fa;
+            --accent-soft: rgba(59, 130, 246, 0.15);
+            --profit-pos: #10b981;
+            --profit-pos-bg: rgba(16, 185, 129, 0.12);
+            --profit-pos-border: rgba(16, 185, 129, 0.3);
+            --profit-warn: #f59e0b;
+            --profit-warn-bg: rgba(245, 158, 11, 0.12);
+            --profit-neg: #ef4444;
+            --profit-neg-bg: rgba(239, 68, 68, 0.12);
+            --profit-neg-border: rgba(239, 68, 68, 0.3);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.45);
+        }
+
+        /* ==========================================================================
+           Base & Reset Styles
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            padding-bottom: 3rem;
+        }
+
+        /* ==========================================================================
+           Layout & Responsive Container
+           ========================================================================== */
+        .app-header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 0.85rem 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #059669);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: var(--radius-sm);
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.15s ease;
+            min-height: 40px;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.97);
+        }
+
+        .main-container {
+            max-width: 1040px;
+            margin: 1.25rem auto 0;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 820px) {
+            .main-container {
+                grid-template-columns: 1.15fr 0.85fr;
+                align-items: start;
+                margin-top: 1.75rem;
+            }
+            .history-section {
+                grid-column: 1 / -1;
+            }
+        }
+
+        /* ==========================================================================
+           Cards & Form Controls
+           ========================================================================== */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        @media (min-width: 600px) {
+            .card {
+                padding: 1.5rem;
+            }
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.15rem;
+            gap: 0.5rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 1.1rem;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.4rem;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .label-hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-prefix,
+        .input-suffix {
+            position: absolute;
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .input-prefix {
+            left: 0.9rem;
+        }
+
+        .input-suffix {
+            right: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 1.15rem;
+            font-weight: 600;
+            padding: 0.75rem 0.9rem;
+            min-height: 50px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input.has-prefix {
+            padding-left: 2rem;
+        }
+
+        input.has-suffix {
+            padding-right: 2.2rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        input.active-driver {
+            border-color: var(--accent-primary);
+            background-color: var(--accent-soft);
+        }
+
+        /* ==========================================================================
+           Extra Costs Row & Unit Toggle ($ vs %)
+           ========================================================================== */
+        .extra-cost-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 440px) {
+            .extra-cost-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .segmented-toggle {
+            display: inline-flex;
+            background-color: var(--bg-pill);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+        }
+
+        .segmented-toggle button {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.55rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .segmented-toggle button.active {
+            background-color: var(--accent-primary);
+            color: #ffffff;
+        }
+
+        /* ==========================================================================
+           Two-Way Interactive Pricing Section
+           ========================================================================== */
+        .divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 1.25rem 0;
+            position: relative;
+        }
+
+        .divider-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--bg-card);
+            padding: 0 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-primary);
+            white-space: nowrap;
+        }
+
+        .two-way-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 500px) {
+            .two-way-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .mode-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            background-color: var(--bg-pill);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .mode-badge.driving {
+            background-color: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+        }
+
+        /* ==========================================================================
+           Thumb-Friendly Margin Presets
+           ========================================================================== */
+        .presets-wrapper {
+            margin-top: 0.85rem;
+        }
+
+        .presets-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.45rem;
+            display: block;
+        }
+
+        .preset-pills {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.4rem;
+        }
+
+        @media (max-width: 420px) {
+            .preset-pills {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .preset-btn {
+            background-color: var(--bg-pill);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: var(--radius-sm);
+            padding: 0.55rem 0.25rem;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 42px;
+            transition: all 0.12s ease;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .preset-btn.selected {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #ffffff;
+        }
+
+        .preset-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ==========================================================================
+           Results & Breakdown Panel
+           ========================================================================== */
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .metric-box {
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-input);
+            transition: all 0.2s ease;
+        }
+
+        .metric-box.positive {
+            background-color: var(--profit-pos-bg);
+            border-color: var(--profit-pos-border);
+        }
+
+        .metric-box.negative {
+            background-color: var(--profit-neg-bg);
+            border-color: var(--profit-neg-border);
+        }
+
+        .metric-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .metric-box.positive .metric-value {
+            color: var(--profit-pos);
+        }
+
+        .metric-box.negative .metric-value {
+            color: var(--profit-neg);
+        }
+
+        .metric-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .breakdown-list {
+            background-color: var(--bg-input);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.35rem 0;
+            font-size: 0.88rem;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .breakdown-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .breakdown-row span:first-child {
+            color: var(--text-secondary);
+        }
+
+        .breakdown-row:last-child span:first-child {
+            color: var(--text-primary);
+        }
+
+        .breakdown-val {
+            font-family: var(--font-mono);
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           Psychological Retail Pricing Suggestions
+           ========================================================================== */
+        .psych-box {
+            margin-bottom: 1.1rem;
+        }
+
+        .psych-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .psych-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+
+        .psych-card {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.55rem 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .psych-card:hover {
+            border-color: var(--accent-primary);
+            background-color: var(--accent-soft);
+        }
+
+        .psych-card:active {
+            transform: scale(0.97);
+        }
+
+        .psych-price {
+            font-family: var(--font-mono);
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: block;
+        }
+
+        .psych-margin {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--profit-pos);
+            display: block;
+            margin-top: 0.1rem;
+        }
+
+        .psych-margin.neg {
+            color: var(--profit-neg);
+        }
+
+        /* ==========================================================================
+           Primary Action Buttons
+           ========================================================================== */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 0.6rem;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1.1rem;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1rem;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: all 0.15s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* ==========================================================================
+           Saved Items History List
+           ========================================================================== */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 1.75rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            background-color: var(--bg-input);
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--border-color);
+        }
+
+        .history-item {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            transition: border-color 0.15s ease;
+        }
+
+        .history-item:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .history-info {
+            flex: 1 1 210px;
+            cursor: pointer;
+        }
+
+        .history-name {
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .history-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+            font-family: var(--font-mono);
+        }
+
+        .history-stats {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .history-badge {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.3rem 0.6rem;
+            border-radius: var(--radius-sm);
+            background-color: var(--profit-pos-bg);
+            color: var(--profit-pos);
+            border: 1px solid var(--profit-pos-border);
+        }
+
+        .history-badge.neg {
+            background-color: var(--profit-neg-bg);
+            color: var(--profit-neg);
+            border-color: var(--profit-neg-border);
+        }
+
+        .history-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .mini-btn {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            padding: 0.4rem 0.6rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 36px;
+        }
+
+        .mini-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .mini-btn.danger:hover {
+            border-color: var(--profit-neg);
+            color: var(--profit-neg);
+        }
+
+        /* ==========================================================================
+           Alert Banner & Toast Notification
+           ========================================================================== */
+        .warning-banner {
+            display: none;
+            background-color: var(--profit-neg-bg);
+            border: 1px solid var(--profit-neg-border);
+            color: var(--profit-neg);
+            border-radius: var(--radius-sm);
+            padding: 0.65rem 0.85rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 0.9rem;
+        }
+
+        .warning-banner.visible {
+            display: block;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(120%);
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 0.7rem 1.2rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            z-index: 100;
+            opacity: 0;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        [data-theme="dark"] .toast {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">%</div>
+                <div>
+                    <div class="brand-title">MarginCalc</div>
+                    <span class="brand-subtitle">Net Profit &amp; Retail Pricing</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="reset-btn" title="Clear all fields">
+                    <span>Reset</span>
+                </button>
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark or light theme">
+                    <span id="theme-icon">Dark</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Responsive Grid -->
+    <main class="main-container">
+
+        <!-- Left Column: Product Costs & Two-Way Pricing Inputs -->
+        <section class="card" aria-labelledby="inputs-heading">
+            <div class="card-header">
+                <h2 class="card-title" id="inputs-heading">1. Cost &amp; Pricing Inputs</h2>
+                <span class="label-hint" id="active-mode-label">Mode: Selling Price</span>
+            </div>
+
+            <!-- Optional Item Name -->
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="item-name">Item Name / SKU</label>
+                    <span class="label-hint">Optional</span>
+                </div>
+                <input type="text" id="item-name" placeholder="e.g., Wireless Earbuds" autocomplete="off">
+            </div>
+
+            <!-- Required Buying Cost -->
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="buying-cost">Buying Cost (Unit Cost)</label>
+                    <span class="label-hint">Required</span>
+                </div>
+                <div class="input-wrapper">
+                    <span class="input-prefix">$</span>
+                    <input type="number" id="buying-cost" class="has-prefix" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autofocus>
+                </div>
+            </div>
+
+            <!-- Optional Additional Costs & Fees -->
+            <div class="form-group">
+                <div class="extra-cost-grid">
+                    <div>
+                        <div class="label-row">
+                            <label for="flat-extra">Shipping / Box ($)</label>
+                        </div>
+                        <div class="input-wrapper">
+                            <span class="input-prefix">$</span>
+                            <input type="number" id="flat-extra" class="has-prefix" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="label-row">
+                            <label for="var-extra">Fee / Tax</label>
+                            <div class="segmented-toggle" role="group" aria-label="Fee unit toggle">
+                                <button type="button" id="fee-unit-pct" class="active">%</button>
+                                <button type="button" id="fee-unit-flat">$</button>
+                            </div>
+                        </div>
+                        <div class="input-wrapper">
+                            <span class="input-prefix" id="var-prefix" style="display:none;">$</span>
+                            <input type="number" id="var-extra" class="has-suffix" inputmode="decimal" step="0.01" min="0" placeholder="0.0">
+                            <span class="input-suffix" id="var-suffix">%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider">
+                <span class="divider-badge">Enter Either Field Below</span>
+            </div>
+
+            <!-- Two-Way Interactive Inputs -->
+            <div class="two-way-grid">
+                <!-- Field A: Selling Price -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <div class="label-row">
+                        <label for="selling-price">Selling Price</label>
+                        <span class="mode-badge driving" id="badge-price">Input</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="selling-price" class="has-prefix active-driver" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                </div>
+
+                <!-- Field B: Target Net Profit Margin % -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <div class="label-row">
+                        <label for="target-margin">Net Margin (%)</label>
+                        <span class="mode-badge" id="badge-margin">Auto</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="number" id="target-margin" class="has-suffix" inputmode="decimal" step="0.1" max="99.9" placeholder="0.0">
+                        <span class="input-suffix">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- One-Thumb Margin Preset Buttons -->
+            <div class="presets-wrapper">
+                <span class="presets-label">Quick Target Net Margin Presets:</span>
+                <div class="preset-pills" id="preset-container">
+                    <button type="button" class="preset-btn" data-margin="20">20%</button>
+                    <button type="button" class="preset-btn" data-margin="25">25%</button>
+                    <button type="button" class="preset-btn" data-margin="30">30%</button>
+                    <button type="button" class="preset-btn" data-margin="35">35%</button>
+                    <button type="button" class="preset-btn" data-margin="40">40%</button>
+                    <button type="button" class="preset-btn" data-margin="50">50%</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Live Profit Breakdown & Retail Pricing -->
+        <section class="card" aria-labelledby="results-heading">
+            <div class="card-header">
+                <h2 class="card-title" id="results-heading">2. Profit &amp; Margin Summary</h2>
+            </div>
+
+            <div class="warning-banner" id="warning-banner"></div>
+
+            <!-- Hero Metric Cards -->
+            <div class="hero-metrics">
+                <div class="metric-box" id="box-profit">
+                    <div class="metric-label">Net Profit / Unit</div>
+                    <div class="metric-value" id="out-profit">$0.00</div>
+                    <div class="metric-sub" id="out-markup">Markup: 0.0%</div>
+                </div>
+                <div class="metric-box" id="box-margin">
+                    <div class="metric-label">Net Margin</div>
+                    <div class="metric-value" id="out-margin">0.0%</div>
+                    <div class="metric-sub" id="out-breakeven">Break-even: $0.00</div>
+                </div>
+            </div>
+
+            <!-- Detailed Cost Breakdown -->
+            <div class="breakdown-list">
+                <div class="breakdown-row">
+                    <span>Suggested / Final Price</span>
+                    <span class="breakdown-val" id="bd-price">$0.00</span>
+                </div>
+                <div class="breakdown-row">
+                    <span>Buying Cost</span>
+                    <span class="breakdown-val" id="bd-cost">-$0.00</span>
+                </div>
+                <div class="breakdown-row">
+                    <span>Extra Costs &amp; Fees</span>
+                    <span class="breakdown-val" id="bd-fees">-$0.00</span>
+                </div>
+                <div class="breakdown-row">
+                    <span>Net Take-Home Profit</span>
+                    <span class="breakdown-val" id="bd-net">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Psychological Retail Pricing Suggestions -->
+            <div class="psych-box" id="psych-section" style="display: none;">
+                <div class="psych-title">
+                    <span>Smart Retail Price Points (Tap to apply)</span>
+                </div>
+                <div class="psych-grid" id="psych-grid"></div>
+            </div>
+
+            <!-- Save & Copy Actions -->
+            <div class="action-row">
+                <button type="button" class="btn-primary" id="save-item-btn">
+                    <span>+ Save Calculation</span>
+                </button>
+                <button type="button" class="btn-secondary" id="copy-summary-btn" title="Copy calculation summary">
+                    <span>Copy</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Bottom Full-Width Section: Saved Items History -->
+        <section class="card history-section" aria-labelledby="history-heading">
+            <div class="card-header">
+                <h2 class="card-title" id="history-heading">Saved Items History (<span id="history-count">0</span>)</h2>
+                <button type="button" class="mini-btn danger" id="clear-history-btn" style="display: none;">Clear All</button>
+            </div>
+            <div class="history-list" id="history-list">
+                <div class="history-empty">No saved items yet. Enter costs above and tap "Save Calculation" to keep a quick price list on this device.</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Feedback -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        /**
+         * MarginCalc - Self-Contained Two-Way Profit Margin & Pricing Calculator
+         * Works offline/online via GitHub Pages with localStorage persistence.
+         */
+        (function () {
+            'use strict';
+
+            // ======================================================================
+            // State & DOM References
+            // ======================================================================
+            const STORAGE_KEY_HISTORY = 'margincalc_saved_items_v1';
+            const STORAGE_KEY_THEME = 'margincalc_theme_v1';
+
+            let state = {
+                driverMode: 'price', // 'price' (Selling Price drives Margin) or 'margin' (Target Margin drives Selling Price)
+                feeUnit: 'pct',      // 'pct' (% of selling price) or 'flat' ($ per unit)
+                history: []
+            };
+
+            const els = {
+                itemName: document.getElementById('item-name'),
+                buyingCost: document.getElementById('buying-cost'),
+                flatExtra: document.getElementById('flat-extra'),
+                varExtra: document.getElementById('var-extra'),
+                feeUnitPct: document.getElementById('fee-unit-pct'),
+                feeUnitFlat: document.getElementById('fee-unit-flat'),
+                varPrefix: document.getElementById('var-prefix'),
+                varSuffix: document.getElementById('var-suffix'),
+                sellingPrice: document.getElementById('selling-price'),
+                targetMargin: document.getElementById('target-margin'),
+                badgePrice: document.getElementById('badge-price'),
+                badgeMargin: document.getElementById('badge-margin'),
+                activeModeLabel: document.getElementById('active-mode-label'),
+                presetButtons: document.querySelectorAll('.preset-btn'),
+                warningBanner: document.getElementById('warning-banner'),
+                boxProfit: document.getElementById('box-profit'),
+                boxMargin: document.getElementById('box-margin'),
+                outProfit: document.getElementById('out-profit'),
+                outMarkup: document.getElementById('out-markup'),
+                outMargin: document.getElementById('out-margin'),
+                outBreakeven: document.getElementById('out-breakeven'),
+                bdPrice: document.getElementById('bd-price'),
+                bdCost: document.getElementById('bd-cost'),
+                bdFees: document.getElementById('bd-fees'),
+                bdNet: document.getElementById('bd-net'),
+                psychSection: document.getElementById('psych-section'),
+                psychGrid: document.getElementById('psych-grid'),
+                saveItemBtn: document.getElementById('save-item-btn'),
+                copySummaryBtn: document.getElementById('copy-summary-btn'),
+                resetBtn: document.getElementById('reset-btn'),
+                themeToggle: document.getElementById('theme-toggle'),
+                themeIcon: document.getElementById('theme-icon'),
+                themeColorMeta: document.getElementById('theme-color-meta'),
+                historyList: document.getElementById('history-list'),
+                historyCount: document.getElementById('history-count'),
+                clearHistoryBtn: document.getElementById('clear-history-btn'),
+                toast: document.getElementById('toast')
+            };
+
+            // ======================================================================
+            // Utility & Formatting Helpers
+            // ======================================================================
+            function parseNum(inputEl) {
+                const val = parseFloat(inputEl.value);
+                return Number.isFinite(val) ? val : 0;
+            }
+
+            function formatCurrency(amount) {
+                const isNeg = amount < -0.0001;
+                const absVal = Math.abs(amount);
+                return (isNeg ? '-$' : '$') + absVal.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            function formatPercent(pct) {
+                if (!Number.isFinite(pct)) return '0.0%';
+                return pct.toFixed(1) + '%';
+            }
+
+            let toastTimer = null;
+            function showToast(message) {
+                els.toast.textContent = message;
+                els.toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    els.toast.classList.remove('show');
+                }, 2300);
+            }
+
+            // ======================================================================
+            // Theme Management (Light / Dark)
+            // ======================================================================
+            function applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                els.themeIcon.textContent = theme === 'dark' ? 'Light' : 'Dark';
+                els.themeColorMeta.setAttribute('content', theme === 'dark' ? '#090d16' : '#0f172a');
+                try {
+                    localStorage.setItem(STORAGE_KEY_THEME, theme);
+                } catch (e) { /* Ignore storage quota/privacy restrictions */ }
+            }
+
+            function initTheme() {
+                let savedTheme = null;
+                try {
+                    savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+                } catch (e) {}
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    applyTheme(savedTheme);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    applyTheme('dark');
+                } else {
+                    applyTheme('light');
+                }
+            }
+
+            // ======================================================================
+            // Driver Mode Visual Sync (Price -> Margin vs. Margin -> Price)
+            // ======================================================================
+            function setDriverMode(mode) {
+                state.driverMode = mode;
+                if (mode === 'price') {
+                    els.sellingPrice.classList.add('active-driver');
+                    els.targetMargin.classList.remove('active-driver');
+                    els.badgePrice.textContent = 'Input';
+                    els.badgePrice.classList.add('driving');
+                    els.badgeMargin.textContent = 'Auto';
+                    els.badgeMargin.classList.remove('driving');
+                    els.activeModeLabel.textContent = 'Mode: Selling Price → Margin';
+                } else {
+                    els.targetMargin.classList.add('active-driver');
+                    els.sellingPrice.classList.remove('active-driver');
+                    els.badgeMargin.textContent = 'Input';
+                    els.badgeMargin.classList.add('driving');
+                    els.badgePrice.textContent = 'Suggested';
+                    els.badgePrice.classList.remove('driving');
+                    els.activeModeLabel.textContent = 'Mode: Target % → Price';
+                }
+            }
+
+            function updatePresetHighlight(currentMargin) {
+                els.presetButtons.forEach(btn => {
+                    const presetVal = parseFloat(btn.getAttribute('data-margin'));
+                    if (Math.abs(currentMargin - presetVal) < 0.05) {
+                        btn.classList.add('selected');
+                    } else {
+                        btn.classList.remove('selected');
+                    }
+                });
+            }
+
+            // ======================================================================
+            // Core Calculation Engine
+            // ======================================================================
+            function calculate() {
+                const buyingCost = Math.max(0, parseNum(els.buyingCost));
+                const flatExtra = Math.max(0, parseNum(els.flatExtra));
+                const varExtraRaw = Math.max(0, parseNum(els.varExtra));
+
+                const feePct = state.feeUnit === 'pct' ? (varExtraRaw / 100) : 0;
+                const extraFlatTotal = flatExtra + (state.feeUnit === 'flat' ? varExtraRaw : 0);
+                const fixedBaseCost = buyingCost + extraFlatTotal;
+
+                // Break-even selling price: SellingPrice * (1 - feePct) = fixedBaseCost
+                let breakEvenPrice = 0;
+                if (feePct < 1) {
+                    breakEvenPrice = fixedBaseCost / (1 - feePct);
+                }
+
+                let sellingPrice = 0;
+                let netMarginPct = 0;
+                let warningMsg = '';
+
+                if (feePct >= 1) {
+                    warningMsg = 'Percentage fee cannot be 100% or higher.';
+                }
+
+                if (state.driverMode === 'price') {
+                    // Mode A: User enters Selling Price -> Calculate Net Profit & Margin %
+                    sellingPrice = Math.max(0, parseNum(els.sellingPrice));
+                    const feeAmount = sellingPrice * feePct;
+                    const totalCost = fixedBaseCost + feeAmount;
+                    const netProfit = sellingPrice - totalCost;
+
+                    netMarginPct = sellingPrice > 0 ? (netProfit / sellingPrice) * 100 : 0;
+
+                    if (els.sellingPrice.value === '') {
+                        els.targetMargin.value = '';
+                    } else {
+                        els.targetMargin.value = sellingPrice > 0 ? netMarginPct.toFixed(1) : '0.0';
+                    }
+                } else {
+                    // Mode B: User enters Target Net Margin % -> Calculate Suggested Selling Price
+                    // Formula: NetProfit = SellingPrice - fixedBaseCost - (SellingPrice * feePct)
+                    // TargetMargin = NetProfit / SellingPrice  =>  SellingPrice = fixedBaseCost / (1 - TargetMargin - feePct)
+                    netMarginPct = parseNum(els.targetMargin);
+                    const targetMarginDec = netMarginPct / 100;
+                    const denominator = 1 - targetMarginDec - feePct;
+
+                    if (denominator <= 0.0001) {
+                        warningMsg = `Target margin (${netMarginPct.toFixed(1)}%) + fees (${(feePct * 100).toFixed(1)}%) cannot reach or exceed 100%.`;
+                        sellingPrice = 0;
+                        els.sellingPrice.value = '';
+                    } else {
+                        sellingPrice = fixedBaseCost / denominator;
+                        if (els.targetMargin.value === '' && fixedBaseCost === 0) {
+                            els.sellingPrice.value = '';
+                        } else {
+                            els.sellingPrice.value = sellingPrice > 0 ? sellingPrice.toFixed(2) : '';
+                        }
+                    }
+                }
+
+                // Final derived numbers
+                const feeAmount = sellingPrice * feePct;
+                const totalExtraAndFees = extraFlatTotal + feeAmount;
+                const totalCost = buyingCost + totalExtraAndFees;
+                const netProfit = sellingPrice - totalCost;
+                const markupPct = buyingCost > 0 ? (netProfit / buyingCost) * 100 : 0;
+
+                // Show/hide warning banner
+                if (warningMsg) {
+                    els.warningBanner.textContent = warningMsg;
+                    els.warningBanner.classList.add('visible');
+                } else {
+                    els.warningBanner.classList.remove('visible');
+                }
+
+                // Update Hero Metric Cards
+                els.outProfit.textContent = formatCurrency(netProfit);
+                els.outMargin.textContent = formatPercent(netMarginPct);
+                els.outMarkup.textContent = `Markup: ${formatPercent(markupPct)}`;
+                els.outBreakeven.textContent = `Break-even: ${formatCurrency(breakEvenPrice)}`;
+
+                // Color coding for positive vs negative profit
+                els.boxProfit.classList.remove('positive', 'negative');
+                els.boxMargin.classList.remove('positive', 'negative');
+                if (sellingPrice > 0) {
+                    if (netProfit > 0.004) {
+                        els.boxProfit.classList.add('positive');
+                        els.boxMargin.classList.add('positive');
+                    } else if (netProfit < -0.004) {
+                        els.boxProfit.classList.add('negative');
+                        els.boxMargin.classList.add('negative');
+                    }
+                }
+
+                // Update Breakdown Rows
+                els.bdPrice.textContent = formatCurrency(sellingPrice);
+                els.bdCost.textContent = '-' + formatCurrency(buyingCost);
+                els.bdFees.textContent = '-' + formatCurrency(totalExtraAndFees);
+                els.bdNet.textContent = formatCurrency(netProfit);
+                els.bdNet.style.color = netProfit > 0.004
+                    ? 'var(--profit-pos)'
+                    : (netProfit < -0.004 ? 'var(--profit-neg)' : 'var(--text-primary)');
+
+                // Highlight matching preset pill
+                updatePresetHighlight(netMarginPct);
+
+                // Render Psychological Retail Price Suggestions (.49, .95, .99)
+                renderPsychologicalPrices(sellingPrice, fixedBaseCost, feePct);
+
+                return {
+                    name: els.itemName.value.trim() || 'Unnamed Item',
+                    buyingCost,
+                    flatExtra,
+                    varExtraRaw,
+                    feeUnit: state.feeUnit,
+                    sellingPrice,
+                    netProfit,
+                    netMarginPct,
+                    markupPct
+                };
+            }
+
+            // ======================================================================
+            // Psychological Retail Pricing Suggestions (.49, .95, .99)
+            // ======================================================================
+            function renderPsychologicalPrices(basePrice, fixedBaseCost, feePct) {
+                if (basePrice <= 0 || fixedBaseCost <= 0 || feePct >= 1) {
+                    els.psychSection.style.display = 'none';
+                    return;
+                }
+
+                const wholeDollar = Math.floor(basePrice);
+                const candidates = [];
+
+                // Generate attractive retail endings around the calculated price
+                const endings = [0.49, 0.95, 0.99];
+                endings.forEach(ending => {
+                    let candidate = wholeDollar + ending;
+                    // If candidate is noticeably lower than basePrice, also consider next dollar up
+                    if (candidate < basePrice - 0.35) {
+                        candidate = wholeDollar + 1 + ending;
+                    }
+                    if (candidate > 0) {
+                        candidates.push(Number(candidate.toFixed(2)));
+                    }
+                });
+
+                // Deduplicate & sort ascending
+                const uniquePrices = [...new Set(candidates)].sort((a, b) => a - b).slice(0, 3);
+
+                els.psychGrid.innerHTML = '';
+                uniquePrices.forEach(price => {
+                    const profit = price - fixedBaseCost - (price * feePct);
+                    const margin = price > 0 ? (profit / price) * 100 : 0;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'psych-card';
+                    btn.innerHTML = `
+                        <span class="psych-price">${formatCurrency(price)}</span>
+                        <span class="psych-margin ${margin < 0 ? 'neg' : ''}">${margin.toFixed(1)}% margin</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        setDriverMode('price');
+                        els.sellingPrice.value = price.toFixed(2);
+                        calculate();
+                        showToast(`Applied retail price ${formatCurrency(price)}`);
+                    });
+                    els.psychGrid.appendChild(btn);
+                });
+
+                els.psychSection.style.display = 'block';
+            }
+
+            // ======================================================================
+            // Saved History Persistence (localStorage)
+            // ======================================================================
+            function loadHistory() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) {
+                            state.history = parsed;
+                        }
+                    }
+                } catch (e) {
+                    state.history = [];
+                }
+                renderHistory();
+            }
+
+            function persistHistory() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history));
+                } catch (e) {
+                    showToast('Unable to save to browser storage');
+                }
+            }
+
+            function renderHistory() {
+                els.historyCount.textContent = state.history.length;
+                els.clearHistoryBtn.style.display = state.history.length > 0 ? 'inline-flex' : 'none';
+
+                if (state.history.length === 0) {
+                    els.historyList.innerHTML = `
+                        <div class="history-empty">
+                            No saved items yet. Enter costs above and tap "Save Calculation" to keep a quick price list on this device.
+                        </div>
+                    `;
+                    return;
+                }
+
+                els.historyList.innerHTML = '';
+                state.history.forEach((item, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'history-item';
+
+                    const isNeg = item.netProfit < 0;
+                    const escapeHtml = (str) => str.replace(/[&<>"']/g, m => ({
+                        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                    }[m]));
+
+                    row.innerHTML = `
+                        <div class="history-info" title="Tap to load into calculator">
+                            <div class="history-name">${escapeHtml(item.name)}</div>
+                            <div class="history-meta">
+                                Cost: ${formatCurrency(item.buyingCost)} → Sell: ${formatCurrency(item.sellingPrice)}
+                            </div>
+                        </div>
+                        <div class="history-stats">
+                            <span class="history-badge ${isNeg ? 'neg' : ''}">
+                                ${formatCurrency(item.netProfit)} (${item.netMarginPct.toFixed(1)}%)
+                            </span>
+                            <div class="history-actions">
+                                <button type="button" class="mini-btn load-btn">Load</button>
+                                <button type="button" class="mini-btn danger del-btn" aria-label="Delete item">✕</button>
+                            </div>
+                        </div>
+                    `;
+
+                    // Load item back into calculator
+                    const loadAction = () => {
+                        els.itemName.value = item.name === 'Unnamed Item' ? '' : item.name;
+                        els.buyingCost.value = item.buyingCost > 0 ? item.buyingCost : '';
+                        els.flatExtra.value = item.flatExtra > 0 ? item.flatExtra : '';
+                        els.varExtra.value = item.varExtraRaw > 0 ? item.varExtraRaw : '';
+                        setFeeUnit(item.feeUnit || 'pct', false);
+                        setDriverMode('price');
+                        els.sellingPrice.value = item.sellingPrice > 0 ? item.sellingPrice.toFixed(2) : '';
+                        calculate();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        showToast(`Loaded "${item.name}"`);
+                    };
+
+                    row.querySelector('.history-info').addEventListener('click', loadAction);
+                    row.querySelector('.load-btn').addEventListener('click', loadAction);
+
+                    row.querySelector('.del-btn').addEventListener('click', () => {
+                        state.history.splice(index, 1);
+                        persistHistory();
+                        renderHistory();
+                        showToast('Removed item');
+                    });
+
+                    els.historyList.appendChild(row);
+                });
+            }
+
+            // ======================================================================
+            // Fee Unit Toggle ($ vs %)
+            // ======================================================================
+            function setFeeUnit(unit, recalculate = true) {
+                state.feeUnit = unit;
+                if (unit === 'pct') {
+                    els.feeUnitPct.classList.add('active');
+                    els.feeUnitFlat.classList.remove('active');
+                    els.varPrefix.style.display = 'none';
+                    els.varSuffix.style.display = 'inline';
+                    els.varExtra.classList.remove('has-prefix');
+                    els.varExtra.classList.add('has-suffix');
+                    els.varExtra.placeholder = '0.0';
+                } else {
+                    els.feeUnitFlat.classList.add('active');
+                    els.feeUnitPct.classList.remove('active');
+                    els.varPrefix.style.display = 'inline';
+                    els.varSuffix.style.display = 'none';
+                    els.varExtra.classList.remove('has-suffix');
+                    els.varExtra.classList.add('has-prefix');
+                    els.varExtra.placeholder = '0.00';
+                }
+                if (recalculate) {
+                    calculate();
+                }
+            }
+
+            // ======================================================================
+            // Clipboard Fallback for Iframes / Mobile Browsers
+            // ======================================================================
+            function copyTextToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-9999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Summary copied to clipboard');
+                } catch (err) {
+                    showToast('Could not copy text');
+                }
+                document.body.removeChild(textArea);
+            }
+
+            // ======================================================================
+            // Event Listeners
+            // ======================================================================
+            els.buyingCost.addEventListener('input', calculate);
+            els.flatExtra.addEventListener('input', calculate);
+            els.varExtra.addEventListener('input', calculate);
+
+            els.sellingPrice.addEventListener('input', () => {
+                setDriverMode('price');
+                calculate();
+            });
+
+            els.sellingPrice.addEventListener('focus', () => {
+                if (els.sellingPrice.value !== '') {
+                    setDriverMode('price');
+                    calculate();
+                }
+            });
+
+            els.targetMargin.addEventListener('input', () => {
+                setDriverMode('margin');
+                calculate();
+            });
+
+            els.targetMargin.addEventListener('focus', () => {
+                if (els.targetMargin.value !== '') {
+                    setDriverMode('margin');
+                    calculate();
+                }
+            });
+
+            els.feeUnitPct.addEventListener('click', () => setFeeUnit('pct'));
+            els.feeUnitFlat.addEventListener('click', () => setFeeUnit('flat'));
+
+            els.presetButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const margin = btn.getAttribute('data-margin');
+                    setDriverMode('margin');
+                    els.targetMargin.value = margin;
+                    calculate();
+                });
+            });
+
+            els.saveItemBtn.addEventListener('click', () => {
+                const current = calculate();
+                if (current.buyingCost <= 0 && current.sellingPrice <= 0) {
+                    showToast('Enter a buying cost or selling price first');
+                    els.buyingCost.focus();
+                    return;
+                }
+                state.history.unshift({
+                    id: Date.now(),
+                    name: current.name,
+                    buyingCost: current.buyingCost,
+                    flatExtra: current.flatExtra,
+                    varExtraRaw: current.varExtraRaw,
+                    feeUnit: current.feeUnit,
+                    sellingPrice: current.sellingPrice,
+                    netProfit: current.netProfit,
+                    netMarginPct: current.netMarginPct
+                });
+                // Keep last 50 items
+                if (state.history.length > 50) {
+                    state.history.pop();
+                }
+                persistHistory();
+                renderHistory();
+                showToast(`Saved "${current.name}"`);
+            });
+
+            els.copySummaryBtn.addEventListener('click', () => {
+                const c = calculate();
+                const summary = [
+                    `Item: ${c.name}`,
+                    `Buying Cost: ${formatCurrency(c.buyingCost)}`,
+                    `Selling Price: ${formatCurrency(c.sellingPrice)}`,
+                    `Net Profit: ${formatCurrency(c.netProfit)}`,
+                    `Net Margin: ${c.netMarginPct.toFixed(1)}% (Markup: ${c.markupPct.toFixed(1)}%)`
+                ].join(' | ');
+                copyTextToClipboard(summary);
+            });
+
+            els.resetBtn.addEventListener('click', () => {
+                els.itemName.value = '';
+                els.buyingCost.value = '';
+                els.flatExtra.value = '';
+                els.varExtra.value = '';
+                els.sellingPrice.value = '';
+                els.targetMargin.value = '';
+                setDriverMode('price');
+                calculate();
+                els.buyingCost.focus();
+                showToast('Calculator cleared');
+            });
+
+            els.clearHistoryBtn.addEventListener('click', () => {
+                state.history = [];
+                persistHistory();
+                renderHistory();
+                showToast('History cleared');
+            });
+
+            els.themeToggle.addEventListener('click', () => {
+                const current = document.documentElement.getAttribute('data-theme');
+                applyTheme(current === 'dark' ? 'light' : 'dark');
+            });
+
+            // ======================================================================
+            // Initialization
+            // ======================================================================
+            initTheme();
+            loadHistory();
+            calculate();
+        })();
+    </script>
+</body>
+</html>
