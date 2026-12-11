@@ -308,6 +308,43 @@
             padding-right: 2.2rem;
         }
 
+        input.has-clear {
+            padding-right: 2.4rem;
+        }
+
+        input.pos-amount {
+            font-family: var(--font-mono);
+            letter-spacing: -0.02em;
+        }
+
+        .clear-field-btn {
+            position: absolute;
+            right: 0.45rem;
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--bg-subtle);
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .clear-field-btn:hover {
+            background-color: var(--profit-neg-bg);
+            color: var(--profit-neg);
+        }
+
+        .clear-field-btn:active {
+            transform: scale(0.94);
+        }
+
         input:focus {
             outline: none;
             border-color: var(--border-focus);
@@ -331,6 +368,111 @@
         @media (max-width: 440px) {
             .extra-cost-grid {
                 grid-template-columns: 1fr;
+            }
+        }
+
+        .segmented-toggle {
+            display: inline-flex;
+            background-color: var(--bg-pill);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+        }
+
+        .segmented-toggle button {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.55rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .segmented-toggle button.active {
+            background-color: var(--accent-primary);
+            color: #ffffff;
+        }
+
+        /* ==========================================================================
+           Two-Way Interactive Pricing Section
+           ========================================================================== */
+        .divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 1.25rem 0;
+            position: relative;
+        }
+
+        .divider-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--bg-card);
+            padding: 0 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-primary);
+            white-space: nowrap;
+        }
+
+        .two-way-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 500px) {
+            .two-way-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .mode-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            background-color: var(--bg-pill);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .mode-badge.driving {
+            background-color: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+        }
+
+        /* ==========================================================================
+           Thumb-Friendly Margin Presets
+           ========================================================================== */
+        .presets-wrapper {
+            margin-top: 0.85rem;
+        }
+
+        .presets-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.45rem;
+            display: block;
+        }
+
+        .preset-pills {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.35rem;
+        }
+
+        @media (max-width: 480px) {
+            .preset-pills {
+                grid-template-columns: repeat(4, 1fr);
             }
         }
 
@@ -884,12 +1026,13 @@
             <!-- Required Buying Cost -->
             <div class="form-group">
                 <div class="label-row">
-                    <label for="buying-cost">Buying Cost (Unit Cost)</label>
-                    <span class="label-hint">Required</span>
+                    <label for="buying-cost">Buying Cost (POS Cents)</label>
+                    <span class="label-hint">Type digits only</span>
                 </div>
                 <div class="input-wrapper">
                     <span class="input-prefix">$</span>
-                    <input type="number" id="buying-cost" class="has-prefix" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autofocus>
+                    <input type="text" id="buying-cost" class="pos-amount has-prefix has-clear" inputmode="numeric" autocomplete="off" value="0.00" autofocus>
+                    <button type="button" class="clear-field-btn" data-clear="buying-cost" aria-label="Clear buying cost" title="Clear">×</button>
                 </div>
             </div>
 
@@ -902,7 +1045,8 @@
                         </div>
                         <div class="input-wrapper">
                             <span class="input-prefix">$</span>
-                            <input type="number" id="flat-extra" class="has-prefix" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+                            <input type="text" id="flat-extra" class="pos-amount has-prefix has-clear" inputmode="numeric" autocomplete="off" value="0.00">
+                            <button type="button" class="clear-field-btn" data-clear="flat-extra" aria-label="Clear shipping or box cost" title="Clear">×</button>
                         </div>
                     </div>
                     <div>
@@ -915,8 +1059,9 @@
                         </div>
                         <div class="input-wrapper">
                             <span class="input-prefix" id="var-prefix" style="display:none;">$</span>
-                            <input type="number" id="var-extra" class="has-suffix" inputmode="decimal" step="0.01" min="0" placeholder="0.0">
+                            <input type="text" id="var-extra" class="has-suffix" inputmode="decimal" autocomplete="off" placeholder="0.0">
                             <span class="input-suffix" id="var-suffix">%</span>
+                            <button type="button" class="clear-field-btn" id="var-clear-btn" data-clear="var-extra" style="display:none;" aria-label="Clear flat fee" title="Clear">×</button>
                         </div>
                     </div>
                 </div>
@@ -936,7 +1081,8 @@
                     </div>
                     <div class="input-wrapper">
                         <span class="input-prefix">$</span>
-                        <input type="number" id="selling-price" class="has-prefix active-driver" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+                        <input type="text" id="selling-price" class="pos-amount has-prefix has-clear active-driver" inputmode="numeric" autocomplete="off" value="0.00">
+                        <button type="button" class="clear-field-btn" data-clear="selling-price" aria-label="Clear selling price" title="Clear">×</button>
                     </div>
                 </div>
 
@@ -957,6 +1103,7 @@
             <div class="presets-wrapper">
                 <span class="presets-label">Quick Target Net Margin Presets:</span>
                 <div class="preset-pills" id="preset-container">
+                    <button type="button" class="preset-btn" data-margin="15">15%</button>
                     <button type="button" class="preset-btn" data-margin="20">20%</button>
                     <button type="button" class="preset-btn" data-margin="25">25%</button>
                     <button type="button" class="preset-btn" data-margin="30">30%</button>
@@ -1073,6 +1220,8 @@
                 feeUnitFlat: document.getElementById('fee-unit-flat'),
                 varPrefix: document.getElementById('var-prefix'),
                 varSuffix: document.getElementById('var-suffix'),
+                varClearBtn: document.getElementById('var-clear-btn'),
+                clearFieldButtons: document.querySelectorAll('.clear-field-btn'),
                 sellingPrice: document.getElementById('selling-price'),
                 targetMargin: document.getElementById('target-margin'),
                 badgePrice: document.getElementById('badge-price'),
@@ -1105,9 +1254,101 @@
             };
 
             // ======================================================================
-            // Utility & Formatting Helpers
+            // POS Cents Entry & Utility Formatting Helpers
             // ======================================================================
+            function formatPosCents(digits) {
+                const clean = (digits || '').replace(/\D/g, '').replace(/^0+/, '');
+                if (!clean) return '0.00';
+                const padded = clean.padStart(3, '0');
+                const whole = padded.slice(0, -2);
+                const cents = padded.slice(-2);
+                return `${Number(whole).toLocaleString('en-US')}.${cents}`;
+            }
+
+            function getPosAmountValue(inputEl) {
+                const digits = (inputEl.dataset.digits || '').replace(/\D/g, '');
+                return digits ? Number(digits) / 100 : 0;
+            }
+
+            function setPosAmountValue(inputEl, dollarAmount) {
+                const num = Number(dollarAmount);
+                if (!Number.isFinite(num) || num <= 0) {
+                    inputEl.dataset.digits = '';
+                    inputEl.value = '0.00';
+                    return;
+                }
+                const centsInt = Math.round(num * 100);
+                inputEl.dataset.digits = centsInt > 0 ? String(centsInt) : '';
+                inputEl.value = formatPosCents(inputEl.dataset.digits);
+            }
+
+            function attachPosBehavior(inputEl) {
+                if (inputEl.dataset.posBound === '1') return;
+                inputEl.dataset.posBound = '1';
+                setPosAmountValue(inputEl, 0);
+
+                // Move caret to the end on focus/click so mobile keyboards append digits naturally
+                const moveCaretEnd = () => {
+                    if (!inputEl.classList.contains('pos-amount')) return;
+                    const len = inputEl.value.length;
+                    try {
+                        inputEl.setSelectionRange(len, len);
+                    } catch (e) {}
+                };
+
+                inputEl.addEventListener('focus', () => setTimeout(moveCaretEnd, 0));
+                inputEl.addEventListener('click', () => setTimeout(moveCaretEnd, 0));
+
+                inputEl.addEventListener('keydown', (e) => {
+                    if (!inputEl.classList.contains('pos-amount')) return;
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+                    let digits = inputEl.dataset.digits || '';
+
+                    if (/^[0-9]$/.test(e.key)) {
+                        e.preventDefault();
+                        if (digits.length < 10) {
+                            digits = (digits + e.key).replace(/^0+/, '');
+                            inputEl.dataset.digits = digits;
+                            inputEl.value = formatPosCents(digits);
+                            inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+                        }
+                    } else if (e.key === 'Backspace') {
+                        e.preventDefault();
+                        digits = digits.slice(0, -1);
+                        inputEl.dataset.digits = digits;
+                        inputEl.value = formatPosCents(digits);
+                        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    } else if (e.key === 'Delete' || e.key === 'Escape') {
+                        e.preventDefault();
+                        inputEl.dataset.digits = '';
+                        inputEl.value = '0.00';
+                        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    } else if (!['Tab', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+
+                // Soft-keypad fallback for mobile browsers where keydown key is 'Unidentified'
+                inputEl.addEventListener('input', () => {
+                    if (!inputEl.classList.contains('pos-amount')) return;
+                    if (inputEl.dataset.syncing === '1') return;
+
+                    const expectedFormatted = formatPosCents(inputEl.dataset.digits || '');
+                    if (inputEl.value === expectedFormatted) return;
+
+                    const rawDigits = inputEl.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 10);
+                    inputEl.dataset.digits = rawDigits;
+                    inputEl.dataset.syncing = '1';
+                    inputEl.value = formatPosCents(rawDigits);
+                    delete inputEl.dataset.syncing;
+                });
+            }
+
             function parseNum(inputEl) {
+                if (inputEl.classList.contains('pos-amount')) {
+                    return getPosAmountValue(inputEl);
+                }
                 const val = parseFloat(inputEl.value);
                 return Number.isFinite(val) ? val : 0;
             }
@@ -1232,15 +1473,14 @@
 
                     netMarginPct = sellingPrice > 0 ? (netProfit / sellingPrice) * 100 : 0;
 
-                    if (els.sellingPrice.value === '') {
+                    if (sellingPrice <= 0 && fixedBaseCost <= 0) {
                         els.targetMargin.value = '';
                     } else {
                         els.targetMargin.value = sellingPrice > 0 ? netMarginPct.toFixed(1) : '0.0';
                     }
                 } else {
                     // Mode B: User enters Target Net Margin % -> Calculate Suggested Selling Price
-                    // Formula: NetProfit = SellingPrice - fixedBaseCost - (SellingPrice * feePct)
-                    // TargetMargin = NetProfit / SellingPrice  =>  SellingPrice = fixedBaseCost / (1 - TargetMargin - feePct)
+                    // Formula: SellingPrice = (BuyCost + FlatCost) / (1 - (TargetMargin% + Fee%) / 100)
                     netMarginPct = parseNum(els.targetMargin);
                     const targetMarginDec = netMarginPct / 100;
                     const denominator = 1 - targetMarginDec - feePct;
@@ -1248,14 +1488,10 @@
                     if (denominator <= 0.0001) {
                         warningMsg = `Target margin (${netMarginPct.toFixed(1)}%) + fees (${(feePct * 100).toFixed(1)}%) cannot reach or exceed 100%.`;
                         sellingPrice = 0;
-                        els.sellingPrice.value = '';
+                        setPosAmountValue(els.sellingPrice, 0);
                     } else {
                         sellingPrice = fixedBaseCost / denominator;
-                        if (els.targetMargin.value === '' && fixedBaseCost === 0) {
-                            els.sellingPrice.value = '';
-                        } else {
-                            els.sellingPrice.value = sellingPrice > 0 ? sellingPrice.toFixed(2) : '';
-                        }
+                        setPosAmountValue(els.sellingPrice, sellingPrice > 0 ? sellingPrice : 0);
                     }
                 }
 
@@ -1359,11 +1595,11 @@
                     btn.className = 'psych-card';
                     btn.innerHTML = `
                         <span class="psych-price">${formatCurrency(price)}</span>
-                        <span class="psych-margin ${margin < 0 ? 'neg' : ''}">${margin.toFixed(1)}% margin</span>
+                        <span class="psych-margin ${margin < 0 ? 'neg' : ''}">${formatCurrency(profit)} (${margin.toFixed(1)}%)</span>
                     `;
                     btn.addEventListener('click', () => {
                         setDriverMode('price');
-                        els.sellingPrice.value = price.toFixed(2);
+                        setPosAmountValue(els.sellingPrice, price);
                         calculate();
                         showToast(`Applied retail price ${formatCurrency(price)}`);
                     });
@@ -1443,12 +1679,16 @@
                     // Load item back into calculator
                     const loadAction = () => {
                         els.itemName.value = item.name === 'Unnamed Item' ? '' : item.name;
-                        els.buyingCost.value = item.buyingCost > 0 ? item.buyingCost : '';
-                        els.flatExtra.value = item.flatExtra > 0 ? item.flatExtra : '';
-                        els.varExtra.value = item.varExtraRaw > 0 ? item.varExtraRaw : '';
+                        setPosAmountValue(els.buyingCost, item.buyingCost || 0);
+                        setPosAmountValue(els.flatExtra, item.flatExtra || 0);
                         setFeeUnit(item.feeUnit || 'pct', false);
+                        if ((item.feeUnit || 'pct') === 'flat') {
+                            setPosAmountValue(els.varExtra, item.varExtraRaw || 0);
+                        } else {
+                            els.varExtra.value = item.varExtraRaw > 0 ? item.varExtraRaw : '';
+                        }
                         setDriverMode('price');
-                        els.sellingPrice.value = item.sellingPrice > 0 ? item.sellingPrice.toFixed(2) : '';
+                        setPosAmountValue(els.sellingPrice, item.sellingPrice || 0);
                         calculate();
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                         showToast(`Loaded "${item.name}"`);
@@ -1478,17 +1718,24 @@
                     els.feeUnitFlat.classList.remove('active');
                     els.varPrefix.style.display = 'none';
                     els.varSuffix.style.display = 'inline';
-                    els.varExtra.classList.remove('has-prefix');
+                    els.varClearBtn.style.display = 'none';
+                    els.varExtra.classList.remove('has-prefix', 'has-clear', 'pos-amount');
                     els.varExtra.classList.add('has-suffix');
+                    els.varExtra.setAttribute('inputmode', 'decimal');
+                    els.varExtra.dataset.digits = '';
+                    els.varExtra.value = '';
                     els.varExtra.placeholder = '0.0';
                 } else {
                     els.feeUnitFlat.classList.add('active');
                     els.feeUnitPct.classList.remove('active');
                     els.varPrefix.style.display = 'inline';
                     els.varSuffix.style.display = 'none';
+                    els.varClearBtn.style.display = 'inline-flex';
                     els.varExtra.classList.remove('has-suffix');
-                    els.varExtra.classList.add('has-prefix');
+                    els.varExtra.classList.add('has-prefix', 'has-clear', 'pos-amount');
+                    els.varExtra.setAttribute('inputmode', 'numeric');
                     els.varExtra.placeholder = '0.00';
+                    setPosAmountValue(els.varExtra, 0);
                 }
                 if (recalculate) {
                     calculate();
@@ -1517,6 +1764,29 @@
             // ======================================================================
             // Event Listeners
             // ======================================================================
+            attachPosBehavior(els.buyingCost);
+            attachPosBehavior(els.flatExtra);
+            attachPosBehavior(els.sellingPrice);
+            attachPosBehavior(els.varExtra);
+
+            els.clearFieldButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-clear');
+                    const targetInput = document.getElementById(targetId);
+                    if (!targetInput) return;
+                    if (targetInput.classList.contains('pos-amount')) {
+                        setPosAmountValue(targetInput, 0);
+                    } else {
+                        targetInput.value = '';
+                    }
+                    if (targetId === 'selling-price') {
+                        setDriverMode('price');
+                    }
+                    calculate();
+                    targetInput.focus();
+                });
+            });
+
             els.buyingCost.addEventListener('input', calculate);
             els.flatExtra.addEventListener('input', calculate);
             els.varExtra.addEventListener('input', calculate);
@@ -1527,7 +1797,7 @@
             });
 
             els.sellingPrice.addEventListener('focus', () => {
-                if (els.sellingPrice.value !== '') {
+                if (getPosAmountValue(els.sellingPrice) > 0) {
                     setDriverMode('price');
                     calculate();
                 }
@@ -1598,10 +1868,14 @@
 
             els.resetBtn.addEventListener('click', () => {
                 els.itemName.value = '';
-                els.buyingCost.value = '';
-                els.flatExtra.value = '';
-                els.varExtra.value = '';
-                els.sellingPrice.value = '';
+                setPosAmountValue(els.buyingCost, 0);
+                setPosAmountValue(els.flatExtra, 0);
+                if (state.feeUnit === 'flat') {
+                    setPosAmountValue(els.varExtra, 0);
+                } else {
+                    els.varExtra.value = '';
+                }
+                setPosAmountValue(els.sellingPrice, 0);
                 els.targetMargin.value = '';
                 setDriverMode('price');
                 calculate();
